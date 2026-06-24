@@ -23,6 +23,12 @@ Current production path:
 
 Important: the miner does **not** receive labels.
 
+Current competition framing:
+
+- competition epochs run for `72h`;
+- active canonical evaluation windows run in `6h` blocks inside that epoch;
+- miners are still evaluated continuously through the same chunk-level contract.
+
 Released benchmark data is different:
 
 - the public benchmark is for historical replay and miner iteration;
@@ -275,9 +281,10 @@ Poker44 also exposes a public benchmark through the backend API.
 
 That benchmark:
 
-- contains previously used evaluation chunks;
+- is intended as a public training surface for miner iteration;
 - exposes the miner-visible chunk payload;
-- exposes label data separately from the hand payload.
+- exposes label data separately from the hand payload;
+- is deliberately separated from the live competition surface.
 
 Current production status:
 

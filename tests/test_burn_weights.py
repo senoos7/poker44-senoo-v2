@@ -5,6 +5,10 @@ from poker44.validator.forward import _select_weight_targets
 
 
 class BurnWeightTests(unittest.TestCase):
+    def test_burn_configuration_targets_zero_percent(self):
+        self.assertAlmostEqual(BURN_FRACTION, 0.00, places=6)
+        self.assertAlmostEqual(KEEP_FRACTION, 1.00, places=6)
+
     def test_podium_burn_assigns_uid_zero_and_top_three(self):
         reward_map = {
             1: 0.25,

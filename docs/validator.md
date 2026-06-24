@@ -92,15 +92,21 @@ platform can expose:
 The intended competition model is time-based and continuously evaluated, with
 public leaderboard surfaces derived from signed validator and network state.
 
+At the current production cadence:
+
+- competition epochs run for `72h`, anchored at `20:00 UTC`;
+- canonical eval chunks are managed in rolling `6h` windows inside that epoch;
+- the latest fully settled competition winner remains the canonical competition reference until the next `72h` settlement closes.
+
 Settlement behavior now follows a platform-decided pattern:
 
 - validators fetch the canonical competition vector from
   `/internal/competition/current/weights`;
-- once the backend has settled at least one daily winner, the latest settled
+- once the backend has settled at least one competition winner, the latest settled
   winner becomes the canonical competition vector for the current/vigente
   period, but validators apply a Swarm-style burn on top of it:
   `97%` to `uid 0`, `3%` to the backend-provided winner vector;
-- before the first daily settlement exists, the backend returns its explicit
+- before the first settlement exists, the backend returns its explicit
   fallback vector (typically `uid 0`, which remains `100%` burned);
 - validators only fall back to local score-based weights if the backend is
   unavailable or returns no usable positive vector.
@@ -195,6 +201,18 @@ Optional observability/reporting:
 - `POKER44_VALIDATOR_RUNTIME_REPORT_URL`
 - `POKER44_VALIDATOR_NETWORK_SNAPSHOT_REPORT_URL`
 
+Optional audit lane:
+
+- `POKER44_AUDIT_PROVIDER=none|verathos`
+- `POKER44_AUDIT_MODE=shadow|disabled`
+- `POKER44_AUDIT_TOP_ROWS=8`
+- `POKER44_AUDIT_RECENT_REPORT_LIMIT=32`
+- `POKER44_VERATHOS_API_KEY`
+- `POKER44_VERATHOS_MODEL`
+- `POKER44_VERATHOS_BASE_URL=https://api.verathos.ai/v1`
+- `POKER44_VERATHOS_TIMEOUT_SECONDS=20`
+- `POKER44_AUDIT_PUBLIC_KEY_PEM` (optional override; defaults to the embedded Poker44 public key)
+
 Notes:
 
 - `POKER44_EVAL_API_BASE_URL` points at the central `poker44-platform-backend`;
@@ -203,6 +221,37 @@ Notes:
 - validator-facing eval reads and score reporting can run with signed hotkey auth
   when the backend is configured for validator access;
 - each batch/chunk may contain one or many hands.
+
+## Audit Lane
+
+Validators now support a best-effort audit lane alongside the main scoring path.
+
+Current behavior:
+
+- the main miner-scoring flow remains unchanged;
+- each completed evaluation cycle can produce:
+  - `audit_reports.json.enc` with the full audit record encrypted for Poker44;
+  - `audit_reports.summary.json` with only non-sensitive local summary fields;
+- when `POKER44_AUDIT_PROVIDER=none`, the validator still records an encrypted local audit trail with:
+  - epoch/chunk identifiers,
+  - dataset hash,
+  - top competition rows,
+  - validator/runtime context,
+  - integrity/compliance summaries;
+- when `POKER44_AUDIT_PROVIDER=verathos` and Verathos credentials are configured,
+  the validator also performs a shadow external audit call and stores the returned
+  verification metadata and structured summary.
+
+This audit lane is intentionally best-effort:
+
+- audit failures do not block miner scoring;
+- provider failures are recorded but do not interrupt the validator cycle;
+- runtime snapshots now include the latest audit summary so the platform can expose
+  audit status separately from reward computation.
+
+The encrypted artifact is written with Poker44's audit public key by default, so a
+validator operator can store it locally but cannot decrypt the full report from the
+node without the corresponding private key held by Poker44.
 
 ## Run Validator
 
