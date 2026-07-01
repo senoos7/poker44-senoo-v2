@@ -24,6 +24,7 @@ flightplans/*
 model/*
 
 models/*
+poker44/miner_model/models/
 runs/*
 # C extensions
 *.so
@@ -199,8 +200,7 @@ hands_generator/bot_hands/bot_hands.json
 scripts/miner/install_dependencies.sh
 scripts/validator/main/install_dependencies.sh
 testing/
-data/mongodb_data/
-data/validator_mixed_chunks.json
+data/
 openClutch_venv/
 prueba.dem.zst
 prueba.dem.zst:Zone.Identifier
